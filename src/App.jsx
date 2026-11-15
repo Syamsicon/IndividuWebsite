@@ -1,64 +1,144 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Header from "./components/Header";
 import DaftarBahan from "./components/DaftarBahan";
 import FormRestock from "./components/FormRestock";
+import FormTambahBahan from "./components/FormTambahBahan";
 import RiwayatRestock from "./components/RiwayatRestock";
 import DaftarMenu from "./components/DaftarMenu";
 import InspirasiMenu from "./components/InspirasiMenu";
-import bahanAwal from "./data/bahanAwal";
 import menuData from "./data/menuData";
+import {
+  ambilSemuaBahan,
+  tambahBahan,
+  ubahBahan,
+  hapusBahan,
+} from "./api/bahanApi";
 import "./App.css";
 
 function App() {
-  const [daftarBahan, setDaftarBahan] = useState(bahanAwal);
+  const [daftarBahan, setDaftarBahan] = useState([]);
+  const [statusBahan, setStatusBahan] = useState("loading"); // loading | success | error
+  const [pesanError, setPesanError] = useState("");
+  const [percobaan, setPercobaan] = useState(0);
   const [riwayatRestock, setRiwayatRestock] = useState([]);
   const [tabAktif, setTabAktif] = useState("bahan");
 
-  function handleRestock(bahanId, qty) {
+  // Ambil data bahan dari backend NestJS
+  useEffect(() => {
+    let dibatalkan = false;
+    ambilSemuaBahan()
+      .then((data) => {
+        if (dibatalkan) return;
+        setDaftarBahan(data);
+        setStatusBahan("success");
+      })
+      .catch((err) => {
+        if (dibatalkan) return;
+        setPesanError(err.message);
+        setStatusBahan("error");
+      });
+    return () => {
+      dibatalkan = true;
+    };
+  }, [percobaan]);
+
+  function cobaLagi() {
+    setStatusBahan("loading");
+    setPercobaan(percobaan + 1);
+  }
+
+  // UPDATE: restock = PATCH stok bahan di backend
+  async function handleRestock(bahanId, qty) {
     const bahan = daftarBahan.find((b) => b.id === bahanId);
     if (!bahan) return;
 
-    setDaftarBahan(
-      daftarBahan.map((b) =>
-        b.id === bahanId ? { ...b, stok: b.stok + qty } : b
-      )
-    );
-
-    const entriBaru = {
-      id: Date.now(),
-      namaBahan: bahan.nama,
-      qty,
-      satuan: bahan.satuan,
-      waktu: new Date().toLocaleString("id-ID"),
-    };
-    setRiwayatRestock([entriBaru, ...riwayatRestock]);
+    try {
+      const diperbarui = await ubahBahan(bahan.apiId, {
+        stok: bahan.stok + qty,
+        tanggalRestock: new Date().toISOString(),
+      });
+      setDaftarBahan((lama) => lama.map((b) => (b.id === bahanId ? diperbarui : b)));
+      setRiwayatRestock((lama) => [
+        {
+          id: Date.now(),
+          namaBahan: bahan.nama,
+          qty,
+          satuan: bahan.satuan,
+          waktu: new Date().toLocaleString("id-ID"),
+        },
+        ...lama,
+      ]);
+    } catch (err) {
+      alert("Gagal restock: " + err.message);
+    }
   }
+
+  // CREATE: error dilempar balik supaya form bisa menampilkan pesannya
+  async function handleTambahBahan(payload) {
+    const baru = await tambahBahan(payload);
+    setDaftarBahan((lama) => [...lama, baru]);
+  }
+
+  // DELETE
+  async function handleHapusBahan(bahan) {
+    if (!window.confirm(`Hapus bahan "${bahan.nama}"?`)) return;
+    try {
+      await hapusBahan(bahan.apiId);
+      setDaftarBahan((lama) => lama.filter((b) => b.id !== bahan.id));
+    } catch (err) {
+      alert("Gagal menghapus: " + err.message);
+    }
+  }
+
+  const butuhBahan = tabAktif !== "inspirasi";
 
   return (
     <div className="app">
       <Header tabAktif={tabAktif} onGantiTab={setTabAktif} />
 
       <main className="main">
-        {tabAktif === "bahan" && (
-          <section>
-            <h2>Daftar Bahan</h2>
-            <DaftarBahan daftarBahan={daftarBahan} />
-          </section>
+        {butuhBahan && statusBahan === "loading" && (
+          <p className="status-api">Memuat data bahan dari server...</p>
         )}
 
-        {tabAktif === "menu" && (
-          <section>
-            <h2>Daftar Menu</h2>
-            <DaftarMenu menuData={menuData} daftarBahan={daftarBahan} />
-          </section>
+        {butuhBahan && statusBahan === "error" && (
+          <div className="status-api status-error">
+            <p>Gagal memuat data: {pesanError}</p>
+            <button onClick={cobaLagi}>Coba Lagi</button>
+          </div>
         )}
 
-        {tabAktif === "restock" && (
-          <section>
-            <h2>Restock Bahan</h2>
-            <FormRestock daftarBahan={daftarBahan} onRestock={handleRestock} />
-            <RiwayatRestock riwayat={riwayatRestock} />
-          </section>
+        {butuhBahan && statusBahan === "success" && (
+          <>
+            {tabAktif === "bahan" && (
+              <section>
+                <h2>Daftar Bahan</h2>
+                <DaftarBahan daftarBahan={daftarBahan} onHapus={handleHapusBahan} />
+              </section>
+            )}
+
+            {tabAktif === "menu" && (
+              <section>
+                <h2>Daftar Menu</h2>
+                <DaftarMenu menuData={menuData} daftarBahan={daftarBahan} />
+              </section>
+            )}
+
+            {tabAktif === "restock" && (
+              <section>
+                <h2>Kelola Stok</h2>
+                <div className="restock-forms">
+                  <FormRestock
+                    key={daftarBahan.length}
+                    daftarBahan={daftarBahan}
+                    onRestock={handleRestock}
+                  />
+                  <FormTambahBahan onTambah={handleTambahBahan} />
+                </div>
+                <RiwayatRestock riwayat={riwayatRestock} />
+              </section>
+            )}
+          </>
         )}
 
         {tabAktif === "inspirasi" && (

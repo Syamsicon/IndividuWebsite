@@ -1,7 +1,7 @@
 import { estimasiSisaCup, hargaSatuan, formatRupiah } from "../utils/kalkulasi";
 import menuData from "../data/menuData";
 
-function DaftarBahan({ daftarBahan }) {
+function DaftarBahan({ daftarBahan, onHapus }) {
   if (daftarBahan.length === 0) {
     return <p className="kosong">Belum ada data bahan.</p>;
   }
@@ -26,7 +26,12 @@ function DaftarBahan({ daftarBahan }) {
                 Cukup untuk ~{estimasi.sisaCup} cup lagi (tercepat habis: {estimasi.menuNama})
               </p>
             ) : (
-              <p className="bahan-estimasi">Belum dipakai di menu manapun</p>
+              <>
+                <p className="bahan-estimasi">Belum dipakai di menu manapun</p>
+                <button className="btn-hapus" onClick={() => onHapus(bahan)}>
+                  Hapus
+                </button>
+              </>
             )}
           </div>
         );
