@@ -241,3 +241,70 @@ h2 {
 
 .pesan-sukses { color: #7fc7ae; font-size: 12px; margin: 8px 0 0; }
 .pesan-error { color: var(--warn); font-size: 12px; margin: 8px 0 0; }
+
+.header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.header-top h1 {
+  margin: 0;
+}
+
+.header-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.btn-logout {
+  background: none;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-logout:hover {
+  border-color: var(--warn);
+  color: var(--warn);
+}
+
+.auth-wrapper {
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 380px;
+  text-align: left;
+}
+
+.auth-card h1 {
+  margin: 0 0 4px;
+  font-size: 28px;
+}
+
+.auth-tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--line);
+  margin: 16px 0;
+}
+
+.auth-form {
+  max-width: none;
+  margin: 0;
+}

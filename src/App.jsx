@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import Header from "./components/Header";
+import HalamanAuth from "./components/HalamanAuth";
 import DaftarBahan from "./components/DaftarBahan";
 import FormRestock from "./components/FormRestock";
 import FormTambahBahan from "./components/FormTambahBahan";
@@ -7,8 +8,10 @@ import RiwayatRestock from "./components/RiwayatRestock";
 import DaftarMenu from "./components/DaftarMenu";
 import InspirasiMenu from "./components/InspirasiMenu";
 import menuData from "./data/menuData";
+import { ambilSesi, hapusSesi, simpanSesi } from "./api/authApi";
 import {
   ambilSemuaBahan,
+  aturPenangan401,
   tambahBahan,
   ubahBahan,
   hapusBahan,
@@ -16,6 +19,8 @@ import {
 import "./App.css";
 
 function App() {
+  const [sesi, setSesi] = useState(() => ambilSesi());
+  const [pesanAuth, setPesanAuth] = useState("");
   const [daftarBahan, setDaftarBahan] = useState([]);
   const [statusBahan, setStatusBahan] = useState("loading"); // loading | success | error
   const [pesanError, setPesanError] = useState("");
@@ -23,8 +28,19 @@ function App() {
   const [riwayatRestock, setRiwayatRestock] = useState([]);
   const [tabAktif, setTabAktif] = useState("bahan");
 
-  // Ambil data bahan dari backend NestJS
   useEffect(() => {
+    aturPenangan401(() => {
+      setSesi(null);
+      setDaftarBahan([]);
+      setPesanAuth("Sesi login tidak valid atau telah berakhir. Silakan login kembali.");
+    });
+    return () => aturPenangan401(null);
+  }, []);
+
+  // Ambil data bahan dari backend NestJS setelah user login
+  useEffect(() => {
+    if (!sesi?.accessToken) return;
+
     let dibatalkan = false;
     ambilSemuaBahan()
       .then((data) => {
@@ -33,14 +49,30 @@ function App() {
         setStatusBahan("success");
       })
       .catch((err) => {
-        if (dibatalkan) return;
+        if (dibatalkan || err.status === 401) return;
         setPesanError(err.message);
         setStatusBahan("error");
       });
     return () => {
       dibatalkan = true;
     };
-  }, [percobaan]);
+  }, [sesi?.accessToken, percobaan]);
+
+  function handleLoginBerhasil(data) {
+    simpanSesi(data);
+    setPesanAuth("");
+    setStatusBahan("loading");
+    setTabAktif("bahan");
+    setSesi(data);
+  }
+
+  function handleLogout() {
+    hapusSesi();
+    setSesi(null);
+    setDaftarBahan([]);
+    setRiwayatRestock([]);
+    setPesanAuth("");
+  }
 
   function cobaLagi() {
     setStatusBahan("loading");
@@ -69,6 +101,7 @@ function App() {
         ...lama,
       ]);
     } catch (err) {
+      if (err.status === 401) return;
       alert("Gagal restock: " + err.message);
     }
   }
@@ -86,15 +119,31 @@ function App() {
       await hapusBahan(bahan.apiId);
       setDaftarBahan((lama) => lama.filter((b) => b.id !== bahan.id));
     } catch (err) {
+      if (err.status === 401) return;
       alert("Gagal menghapus: " + err.message);
     }
+  }
+
+  if (!sesi) {
+    return (
+      <HalamanAuth
+        key={pesanAuth}
+        onLoginBerhasil={handleLoginBerhasil}
+        pesanAwal={pesanAuth}
+      />
+    );
   }
 
   const butuhBahan = tabAktif !== "inspirasi";
 
   return (
     <div className="app">
-      <Header tabAktif={tabAktif} onGantiTab={setTabAktif} />
+      <Header
+        tabAktif={tabAktif}
+        onGantiTab={setTabAktif}
+        user={sesi.user}
+        onLogout={handleLogout}
+      />
 
       <main className="main">
         {butuhBahan && statusBahan === "loading" && (
