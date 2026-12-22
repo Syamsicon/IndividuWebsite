@@ -1,6 +1,5 @@
+import { getApiUrl, PESAN_ERROR_JARINGAN } from "./apiConfig";
 import { ambilToken, hapusSesi } from "./authApi";
-
-const API_URL = import.meta.env?.VITE_API_URL ?? "http://localhost:3000";
 
 let penangan401 = null;
 
@@ -13,6 +12,7 @@ function keFormatFE(b) {
 }
 
 async function request(path, options = {}) {
+  const apiUrl = getApiUrl();
   const token = ambilToken();
   const headers = {
     "Content-Type": "application/json",
@@ -22,14 +22,12 @@ async function request(path, options = {}) {
 
   let res;
   try {
-    res = await fetch(`${API_URL}${path}`, {
+    res = await fetch(`${apiUrl}${path}`, {
       ...options,
       headers,
     });
   } catch {
-    throw new Error(
-      "Backend tidak bisa dihubungi. Pastikan server NestJS sudah berjalan di port 3000."
-    );
+    throw new Error(PESAN_ERROR_JARINGAN);
   }
 
   const data = await res.json().catch(() => null);

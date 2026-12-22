@@ -1,4 +1,4 @@
-const API_URL = import.meta.env?.VITE_API_URL ?? "http://localhost:3000";
+import { getApiUrl, PESAN_ERROR_JARINGAN } from "./apiConfig";
 
 const TOKEN_KEY = "brewit_token";
 const USER_KEY = "brewit_user";
@@ -32,17 +32,16 @@ export function hapusSesi() {
 }
 
 async function requestAuth(path, payload) {
+  const apiUrl = getApiUrl();
   let res;
   try {
-    res = await fetch(`${API_URL}${path}`, {
+    res = await fetch(`${apiUrl}${path}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
   } catch {
-    throw new Error(
-      "Backend tidak bisa dihubungi. Pastikan server NestJS sudah berjalan di port 3000."
-    );
+    throw new Error(PESAN_ERROR_JARINGAN);
   }
 
   const data = await res.json().catch(() => null);
