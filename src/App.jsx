@@ -4,6 +4,7 @@ import HalamanAuth from "./components/HalamanAuth";
 import DaftarBahan from "./components/DaftarBahan";
 import FormRestock from "./components/FormRestock";
 import FormTambahBahan from "./components/FormTambahBahan";
+import SaranRestockAI from "./components/SaranRestockAI";
 import RiwayatRestock from "./components/RiwayatRestock";
 import DaftarMenu from "./components/DaftarMenu";
 import InspirasiMenu from "./components/InspirasiMenu";
@@ -106,6 +107,39 @@ function App() {
     }
   }
 
+  // UPDATE batch dari draf Saran Restock AI (memakai PATCH /bahan/:id yang sudah ada)
+  async function handleKonfirmasiSaranAI(daftarItem) {
+    let berhasil = 0;
+
+    for (const item of daftarItem) {
+      const bahan = daftarBahan.find((b) => b.id === item.bahanId);
+      if (!bahan || item.jumlahKemasan <= 0) continue;
+
+      const qty = item.jumlahKemasan * bahan.isiKemasan;
+      const diperbarui = await ubahBahan(bahan.apiId, {
+        stok: bahan.stok + qty,
+        tanggalRestock: new Date().toISOString(),
+      });
+
+      setDaftarBahan((lama) =>
+        lama.map((b) => (b.id === bahan.id ? diperbarui : b))
+      );
+      setRiwayatRestock((lama) => [
+        {
+          id: Date.now() + berhasil,
+          namaBahan: bahan.nama,
+          qty,
+          satuan: bahan.satuan,
+          waktu: new Date().toLocaleString("id-ID"),
+        },
+        ...lama,
+      ]);
+      berhasil++;
+    }
+
+    return berhasil;
+  }
+
   // CREATE: error dilempar balik supaya form bisa menampilkan pesannya
   async function handleTambahBahan(payload) {
     const baru = await tambahBahan(payload);
@@ -176,6 +210,11 @@ function App() {
             {tabAktif === "restock" && (
               <section>
                 <h2>Kelola Stok</h2>
+                <SaranRestockAI
+                  daftarBahan={daftarBahan}
+                  menuData={menuData}
+                  onKonfirmasiDraf={handleKonfirmasiSaranAI}
+                />
                 <div className="restock-forms">
                   <FormRestock
                     key={daftarBahan.length}

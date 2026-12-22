@@ -79,3 +79,10 @@ export async function ubahBahan(apiId, payload) {
 export async function hapusBahan(apiId) {
   await request(`/bahan/${apiId}`, { method: "DELETE" });
 }
+
+export async function mintaSaranRestock(catatan) {
+  return request("/ai/saran-restock", {
+    method: "POST",
+    body: JSON.stringify({ catatan }),
+  });
+}

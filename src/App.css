@@ -308,3 +308,193 @@ h2 {
   max-width: none;
   margin: 0;
 }
+
+.ai-restock {
+  max-width: 760px;
+  margin: 0 auto 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ai-form {
+  max-width: none;
+  width: 100%;
+  margin: 0;
+}
+
+.ai-textarea {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  padding: 8px 10px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-family: inherit;
+  resize: vertical;
+}
+
+.ai-form-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.ai-form-footer button {
+  margin-top: 0;
+  padding: 8px 16px;
+}
+
+.ai-counter {
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.ai-info {
+  margin-top: 8px;
+  font-size: 12px;
+}
+
+.ai-draf {
+  background: var(--panel);
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  padding: 16px;
+  text-align: left;
+}
+
+.ai-draf-head h4 {
+  margin: 0 0 4px;
+  font-size: 15px;
+}
+
+.ai-draf-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.ai-draf-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  padding: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.ai-draf-main {
+  flex: 1;
+  font-size: 13px;
+}
+
+.ai-draf-meta {
+  margin: 2px 0;
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.ai-draf-alasan {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--accent);
+}
+
+.ai-draf-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  min-width: 110px;
+}
+
+.ai-draf-controls label {
+  font-size: 11px;
+  color: var(--ink-soft);
+}
+
+.ai-draf-controls input {
+  width: 72px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  padding: 5px 8px;
+  border-radius: 6px;
+  font-size: 14px;
+  text-align: right;
+}
+
+.ai-draf-tambahan {
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.ai-draf-biaya {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.ai-draf-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.ai-total {
+  margin: 0;
+  font-size: 14px;
+}
+
+.ai-draf-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.btn-batal {
+  background: none;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-konfirmasi {
+  background: var(--accent);
+  color: #1b1d18;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-konfirmasi:disabled,
+.btn-batal:disabled,
+.form-restock button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 700px) {
+  .ai-draf-item {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ai-draf-controls {
+    align-items: flex-start;
+  }
+}
